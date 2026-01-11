@@ -1,0 +1,37 @@
+transaction = (begin transaction, transaction body, end transaction) | command ;
+
+begin transaction = "begin tr", terminator ;
+transaction body = command, { command } ;
+end transaction = "end tr", terminator ;
+
+command = (create command
+            | find command), terminator ;
+
+create command = "create node (", { property }, "):", string, { "+", string } ;
+
+find command = "find nodes ", 
+                [ "where (", condition ")" ],
+                [ "skip ", number ],
+                [ "take ", number ],
+                    start block,
+                    { statement },
+                    end block ;
+
+condition = (* ... *) ;
+opertation = "and" | "or" ;
+
+start block = "{" ;
+end block = "}" ;
+
+statement = ((node | edge), "[", string, "] = ", string
+            | "connect", node, " to ", node, " with (", {property}, "):", string
+            | "delete" (node | edge)
+            | "return" (node | edge)), terminator ;
+
+property = string, "=", string ;
+
+node = node selector | edge, ".", node selector ;
+edge = node selector, ".", string, { ".", node selector, ".", string } ;
+node selector = "node" ;
+
+terminator = ";" ;
